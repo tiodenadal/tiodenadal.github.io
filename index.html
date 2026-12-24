@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Felicitats, Mònica!</title>
+<meta name="description" content="El tió t’ha portat una cosa.">
+<meta property="og:title" content="Felicitats, Mònica!">
+<meta property="og:description" content="El tió t’ha portat una cosa.">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100svh;background:#12372f;color:#fff6e3;font-family:Georgia,"Times New Roman",serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px;overflow-x:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;width:100%;max-width:460px}
+h1{font-size:clamp(2.3rem,11vw,3.5rem);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+#msg{font-size:1.2rem;line-height:1.45;margin:0 auto;min-height:3.5em;max-width:22em}
+#tio{display:block;width:100%;background:none;border:0;padding:0;margin:6px 0 0;cursor:pointer;border-radius:20px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#tio:focus-visible{outline:3px solid #f5c451;outline-offset:4px}
+#tio:disabled{cursor:default}
+#tio svg{display:block;width:100%;height:auto;overflow:visible}
+#stick{transform-box:view-box;transform-origin:385px 20px;transform:rotate(14deg)}
+.hit #stick{animation:hit .38s ease-in}
+.hit #log{animation:shake .38s .16s}
+.open #stick{visibility:hidden}
+@keyframes hit{45%{transform:rotate(-14deg)}100%{transform:rotate(14deg)}}
+@keyframes shake{25%{transform:translate(-5px,3px)}60%{transform:translate(4px,-2px)}}
+#gift{background:#fff6e3;color:#3a2418;border-radius:16px;padding:24px 20px;margin-top:20px;border-top:10px solid #c8322b}
+#gift[hidden]{display:none}
+#gift.in{animation:rise .6s cubic-bezier(.2,.8,.3,1)}
+#gift h2{margin:0 0 8px;font-size:1.9rem;line-height:1.15;color:#a32620;text-wrap:balance}
+#gift p{margin:0;font-size:1.2rem;line-height:1.4}
+#gift .opt{margin-top:16px;padding-top:16px;border-top:2px dashed #c9a677;font-size:1.05rem}
+#gift .opt span{white-space:nowrap}
+#gift .end{margin-top:16px;font-size:1.3rem;color:#a32620}
+#offer{margin:6px 0 0;min-height:1.1em;font-size:4.2rem;line-height:1.1;font-weight:bold;color:#f5c451}
+#offer.pop{animation:pop .35s}
+@keyframes pop{from{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}}
+@keyframes rise{from{transform:translateY(-50px) scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hit #stick,.hit #log,#gift.in,#offer.pop{animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <h1>Felicitats, Mònica!</h1>
+  <p id="msg" aria-live="polite">Toca el tió per donar-li un cop de bastó i veuràs què t’ha portat.</p>
+  <p id="offer" aria-hidden="true"></p>
+  <button id="tio" type="button" aria-label="Dona un cop de bastó al tió">
+    <svg viewBox="0 0 400 270" aria-hidden="true">
+      <ellipse cx="215" cy="252" rx="165" ry="10" fill="#0b251f"/>
+      <g id="log" stroke="#3a2418" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M112 190 L92 250 M150 196 L166 250" stroke="#5d3a22" stroke-width="13"/>
+        <path d="M115 78 L330 118 Q362 126 360 180 Q358 236 326 246 L115 198 Z" fill="#8a5a35"/>
+        <path d="M185 108 L215 113 M180 188 L210 195" stroke="#5d3a22" fill="none"/>
+        <path d="M222 92 L334 112 Q372 122 370 184 Q368 250 332 252 L212 246 Q230 170 222 92 Z" fill="#c8322b"/>
+        <path d="M262 100 Q272 176 256 248 M306 107 Q318 180 304 251" stroke="#f5c451" stroke-width="6" fill="none"/>
+        <ellipse cx="115" cy="138" rx="56" ry="61" fill="#e8bd85"/>
+        <circle cx="94" cy="130" r="6" fill="#3a2418" stroke="none"/><circle cx="134" cy="130" r="6" fill="#3a2418" stroke="none"/>
+        <circle cx="80" cy="152" r="9" fill="#e58a6b" stroke="none"/><circle cx="148" cy="152" r="9" fill="#e58a6b" stroke="none"/>
+        <path d="M92 160 Q114 182 136 160" fill="none"/>
+        <circle cx="114" cy="146" r="8" fill="#c8322b"/>
+        <path d="M66 96 Q72 28 122 24 Q176 22 192 70 Q172 60 162 74 L164 100 Q114 76 66 96 Z" fill="#c8322b"/>
+        <path d="M64 102 Q114 78 166 104 L166 88 Q114 62 66 87 Z" fill="#2a1a12"/>
+      </g>
+      <path id="stick" d="M385 20 L235 62" stroke="#d9a566" stroke-width="13" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <section id="gift" hidden><h2>Val de 30 € per comprar roba</h2>
+    <p>A la botiga d’Igualada que més t’agradi: l’Stradivarius o qualsevol altra.</p>
+    <p class="opt">I si el tió ha portat a més gent un val per anar a comprar roba, estaria molt bé anar-hi juntes.</p>
+    <p class="end">Bon Nadal!</p></section>
+</main>
+<script>
+/* The offer after each hit, in euros. The last one is the final value of the voucher
+   (it is also written in the voucher text). */
+var OFFERS=[1,2,5,10,15,20,30],n=0,busy=false,offer=document.getElementById('offer');
+var tio=document.getElementById('tio'),msg=document.getElementById('msg'),gift=document.getElementById('gift');
+tio.addEventListener('click',function(){
+  if(busy||n>=OFFERS.length)return;
+  busy=true;tio.classList.add('hit');
+  if(navigator.vibrate)navigator.vibrate(40);
+  setTimeout(function(){
+    tio.classList.remove('hit');busy=false;
+    var v=OFFERS[n++];
+    offer.textContent=v+' €';offer.classList.remove('pop');void offer.offsetWidth;offer.classList.add('pop');
+    if(n<OFFERS.length){
+      msg.textContent=n===1?'El tió t’ofereix '+v+' €. Torna a picar, a veure si millora l’oferta!':
+        n===OFFERS.length-1?'Ara t’ofereix '+v+' €. Pica un últim cop!':'Ara t’ofereix '+v+' €. Torna a picar!';
+      return}
+    msg.textContent='Això és el que t’ha portat el tió:';
+    tio.classList.add('open');tio.disabled=true;
+    gift.hidden=false;gift.classList.add('in');
+    setTimeout(function(){gift.scrollIntoView({block:'start',behavior:'smooth'})},1200);
+  },560);
+});
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var c=document.getElementById('snow'),x=c.getContext('2d'),f=[],i;
+  function size(){c.width=innerWidth;c.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(i=0;i<60;i++)f.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,p:Math.random()*6});
+  (function draw(t){
+    x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.6)';
+    f.forEach(function(s){s.y+=s.r*.0005;if(s.y>1.02)s.y=-.02;
+      x.beginPath();x.arc(s.x*c.width+Math.sin((t||0)/1500+s.p)*12,s.y*c.height,s.r,0,7);x.fill()});
+    requestAnimationFrame(draw);
+  })(0);
+})();
+</script>
+</body>
+</html>
