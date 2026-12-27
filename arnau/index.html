@@ -147,27 +147,19 @@ function step(now){
   });
   if(parts.length)requestAnimationFrame(step);else{running=false;fc.clearRect(0,0,fx.width,fx.height)}
 }
-/* The choice is only kept in this browser. The WhatsApp link has no number: the sender picks the contact. */
-var KEY='tio-arnau',choose=document.getElementById('choose'),chosen=document.getElementById('chosen'),result=document.getElementById('result');
+/* Nothing is stored: every visit starts from the first hit. The WhatsApp link has no number: the sender picks the contact. */
+var choose=document.getElementById('choose'),chosen=document.getElementById('chosen'),result=document.getElementById('result');
 function pick(card){
   result.textContent='Val per una targeta de '+card;
   document.getElementById('send').href='https://wa.me/?text='+encodeURIComponent('Hola, tió de Cal Xaus! Trio la targeta de '+card+'.');
   choose.hidden=true;chosen.hidden=false;
 }
 document.querySelectorAll('[data-card]').forEach(function(b){b.addEventListener('click',function(){
-  try{localStorage.setItem(KEY,b.dataset.card)}catch(e){}
   pick(b.dataset.card);result.focus();
 })});
 document.getElementById('change').addEventListener('click',function(){
-  try{localStorage.removeItem(KEY)}catch(e){}
   chosen.hidden=true;choose.hidden=false;choose.querySelector('button').focus();
 });
-(function(){
-  var saved;try{saved=localStorage.getItem(KEY)}catch(e){}
-  if(saved!=='Roblox'&&saved!=='Primark')return;
-  n=HITS.length;offer.textContent=HITS[n-1].w;msg.textContent=HITS[n-1].m;
-  tio.classList.add('open');tio.disabled=true;gift.hidden=false;pick(saved);
-})();
 (function(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   var c=document.getElementById('snow'),x=c.getContext('2d'),f=[],i;
