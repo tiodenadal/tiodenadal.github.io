@@ -79,8 +79,8 @@ h1{font-size:clamp(2.3rem,11vw,3.5rem);line-height:1.08;margin:0 0 12px;text-wra
       <button class="card roblox" type="button" data-card="Roblox">Targeta de Roblox</button>
       <button class="card primark" type="button" data-card="Primark">Targeta de Primark</button></div>
     <div id="chosen" hidden><h2 id="result" tabindex="-1"></h2>
-      <p>Envia la teva tria per WhatsApp a qui t’ha donat el val. Després rebràs la targeta.</p>
-      <a id="send" class="card" target="_blank" rel="noopener">Envia-ho per WhatsApp</a>
+      <p>Fes-li saber la teva tria per WhatsApp i després rebràs la targeta.</p>
+      <a id="send" class="card" target="_blank" rel="noopener">Envia un missatge al tió de Cal Xaus</a>
       <button id="change" type="button">Canvia la tria</button>
       <p class="end">Bon Nadal!</p></div></section>
 </main>
@@ -151,7 +151,7 @@ function step(now){
 var KEY='tio-arnau',choose=document.getElementById('choose'),chosen=document.getElementById('chosen'),result=document.getElementById('result');
 function pick(card){
   result.textContent='Val per una targeta de '+card;
-  document.getElementById('send').href='https://wa.me/?text='+encodeURIComponent('Hola! Del tió, trio la targeta de '+card+'.');
+  document.getElementById('send').href='https://wa.me/?text='+encodeURIComponent('Hola, tió de Cal Xaus! Trio la targeta de '+card+'.');
   choose.hidden=true;chosen.hidden=false;
 }
 document.querySelectorAll('[data-card]').forEach(function(b){b.addEventListener('click',function(){
