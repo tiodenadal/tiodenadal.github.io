@@ -14,6 +14,7 @@ html,body{margin:0}
 body{min-height:100vh;min-height:100svh;background:#12372f;color:#fff6e3;font-family:Georgia,"Times New Roman",serif;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 20px;overflow-x:hidden}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 main{position:relative;width:100%;max-width:460px}
 h1{font-size:clamp(2.3rem,11vw,3.5rem);line-height:1.08;margin:0 0 12px;text-wrap:balance}
 #msg{font-size:1.2rem;line-height:1.45;margin:0 auto;min-height:3.5em;max-width:22em}
@@ -38,15 +39,16 @@ h1{font-size:clamp(2.3rem,11vw,3.5rem);line-height:1.08;margin:0 0 12px;text-wra
 .card:focus-visible,#change:focus-visible{outline:3px solid #c8322b;outline-offset:3px}#result:focus{outline:0}
 #change{margin-top:10px;padding:12px;background:none;border:0;color:#3a2418;font:1.05rem Georgia,serif;text-decoration:underline;cursor:pointer}
 #gift .end{margin-top:16px;font-size:1.3rem;color:#a32620}
-#offer{margin:6px 0 0;min-height:1.1em;font-size:4.2rem;line-height:1.1;font-weight:bold;color:#f5c451}
+#offer{margin:6px 0 0;min-height:1.1em;font-size:3.4rem;line-height:1.1;font-weight:bold;color:#f5c451}
 #offer.pop{animation:pop .35s}
 @keyframes pop{from{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}}
 @keyframes rise{from{transform:translateY(-50px) scale(.7);opacity:0}}
-@media (prefers-reduced-motion:reduce){.hit #stick,.hit #log,#gift.in,#offer.pop{animation:none}#snow{display:none}}
+@media (prefers-reduced-motion:reduce){.hit #stick,.hit #log,#gift.in,#offer.pop{animation:none}#snow,#fx{display:none}}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <main>
   <h1>Felicitats, Arnau!</h1>
   <p id="msg" aria-live="polite">Toca el tió per donar-li un cop de bastó i veuràs què t’ha portat.</p>
@@ -72,7 +74,7 @@ h1{font-size:clamp(2.3rem,11vw,3.5rem);line-height:1.08;margin:0 0 12px;text-wra
     </svg>
   </button>
   <section id="gift" hidden>
-    <div id="choose"><h2>Tens 30 €. Què prefereixes?</h2>
+    <div id="choose"><h2>Una targeta regal! Quina prefereixes?</h2>
       <p>Tria una de les dues targetes:</p>
       <button class="card roblox" type="button" data-card="Roblox">Targeta de Roblox</button>
       <button class="card primark" type="button" data-card="Primark">Targeta de Primark</button></div>
@@ -83,33 +85,73 @@ h1{font-size:clamp(2.3rem,11vw,3.5rem);line-height:1.08;margin:0 0 12px;text-wra
       <p class="end">Bon Nadal!</p></div></section>
 </main>
 <script>
-/* The offer after each hit, in euros. The last one is the final value of the voucher
-   (it is also written in the text of the choice and in pick()). */
-var OFFERS=[1,2,5,10,15,20,30],n=0,busy=false,offer=document.getElementById('offer');
+/* One entry per hit: the word shown, the text below the title and what flies out of the log. */
+var HITS=[
+  {w:'Pam!',m:'Han sortit estrelles! Torna a picar!',fx:['stars']},
+  {w:'Pum!',m:'Ara han sortit premis! Torna a picar!',fx:['prizes']},
+  {w:'Bum!',m:'Una explosió! Pica més fort!',fx:['blast']},
+  {w:'Patapum!',m:'El tió ja no pot més. Pica un últim cop!',fx:['blast','stars']},
+  {w:'Bon Nadal!',m:'Això és el que t’ha portat el tió:',fx:['blast','prizes','stars']}
+],n=0,busy=false,offer=document.getElementById('offer');
 var tio=document.getElementById('tio'),msg=document.getElementById('msg'),gift=document.getElementById('gift');
 tio.addEventListener('click',function(){
-  if(busy||n>=OFFERS.length)return;
+  if(busy||n>=HITS.length)return;
   busy=true;tio.classList.add('hit');
   if(navigator.vibrate)navigator.vibrate(40);
   setTimeout(function(){
     tio.classList.remove('hit');busy=false;
-    var v=OFFERS[n++];
-    offer.textContent=v+' €';offer.classList.remove('pop');void offer.offsetWidth;offer.classList.add('pop');
-    if(n<OFFERS.length){
-      msg.textContent=n===1?'El tió t’ofereix '+v+' €. Torna a picar, a veure si millora l’oferta!':
-        n===OFFERS.length-1?'Ara t’ofereix '+v+' €. Pica un últim cop!':'Ara t’ofereix '+v+' €. Torna a picar!';
-      return}
-    msg.textContent='Això és el que t’ha portat el tió:';
+    var h=HITS[n++];h.fx.forEach(burst);
+    offer.textContent=h.w;offer.classList.remove('pop');void offer.offsetWidth;offer.classList.add('pop');
+    msg.textContent=h.m;
+    if(n<HITS.length)return;
     tio.classList.add('open');tio.disabled=true;
     gift.hidden=false;gift.classList.add('in');
-    setTimeout(function(){gift.scrollIntoView({block:'start',behavior:'smooth'})},1200);
+    setTimeout(function(){gift.scrollIntoView({block:'start',behavior:'smooth'})},1500);
   },560);
 });
+/* Particles that fly out of the log. The loop only runs while there are particles. */
+var fx=document.getElementById('fx'),fc=fx.getContext('2d'),parts=[],running=false,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var COLORS=['#f5c451','#c8322b','#fff6e3','#5fc9b0','#ff8a5c'],PRIZES=['🎁','🏆','🍬','🎮','👕','🍫'];
+function add(x,y,speed,o){
+  var a=Math.random()*Math.PI*2,v=speed*(.3+Math.random()*.7);
+  o.x=x;o.y=y;o.vx=Math.cos(a)*v;o.vy=Math.sin(a)*v-(o.up||0);o.a=Math.random()*6;o.va=(Math.random()-.5)*8;o.t=0;
+  o.c=COLORS[Math.floor(Math.random()*COLORS.length)];parts.push(o);
+}
+function burst(kind){
+  if(calm)return;
+  var b=tio.getBoundingClientRect(),x=b.left+b.width*.5,y=b.top+b.height*.5,i,k;
+  if(kind==='stars')for(i=0;i<36;i++)add(x,y,420,{k:'star',s:8+Math.random()*12,life:1.5,up:160});
+  if(kind==='prizes')for(i=0;i<18;i++)add(x,y,340,{k:'prize',s:26+Math.random()*16,life:2,up:300,e:PRIZES[i%PRIZES.length]});
+  if(kind==='blast')for(k=0;k<3;k++){
+    var bx=b.left+b.width*(.2+.3*k),by=y-b.height*(k===1?.6:.2);
+    parts.push({k:'ring',x:bx,y:by,vx:0,vy:0,a:0,va:0,t:0,life:.6,c:COLORS[k],s:b.width*.4});
+    for(i=0;i<26;i++)add(bx,by,380,{k:'dot',s:3+Math.random()*4,life:1.1});
+  }
+  if(!running){running=true;fx.width=innerWidth;fx.height=innerHeight;last=performance.now();requestAnimationFrame(step)}
+}
+var last=0;
+function step(now){
+  var d=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
+  fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(function(p){return (p.t+=d)<p.life});
+  parts.forEach(function(p){
+    if(p.k!=='ring')p.vy+=520*d;
+    p.x+=p.vx*d;p.y+=p.vy*d;p.a+=p.va*d;
+    var q=p.t/p.life,i,m;
+    fc.save();fc.globalAlpha=1-q*q;fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=fc.strokeStyle=p.c;fc.beginPath();
+    if(p.k==='star'){for(i=0;i<10;i++){m=i%2?p.s*.45:p.s;fc.lineTo(Math.sin(i*Math.PI/5)*m,-Math.cos(i*Math.PI/5)*m)}fc.closePath();fc.fill()}
+    else if(p.k==='prize'){fc.font=p.s+'px sans-serif';fc.textAlign='center';fc.textBaseline='middle';fc.fillText(p.e,0,0)}
+    else if(p.k==='ring'){fc.lineWidth=10*(1-q)+1;fc.arc(0,0,p.s*q,0,7);fc.stroke()}
+    else{fc.arc(0,0,p.s,0,7);fc.fill()}
+    fc.restore();
+  });
+  if(parts.length)requestAnimationFrame(step);else{running=false;fc.clearRect(0,0,fx.width,fx.height)}
+}
 /* The choice is only kept in this browser. The WhatsApp link has no number: the sender picks the contact. */
 var KEY='tio-arnau',choose=document.getElementById('choose'),chosen=document.getElementById('chosen'),result=document.getElementById('result');
 function pick(card){
-  result.textContent='Val de 30 € en una targeta de '+card;
-  document.getElementById('send').href='https://wa.me/?text='+encodeURIComponent('Hola! Del tió de 30 €, trio la targeta de '+card+'.');
+  result.textContent='Val per una targeta de '+card;
+  document.getElementById('send').href='https://wa.me/?text='+encodeURIComponent('Hola! Del tió, trio la targeta de '+card+'.');
   choose.hidden=true;chosen.hidden=false;
 }
 document.querySelectorAll('[data-card]').forEach(function(b){b.addEventListener('click',function(){
@@ -123,7 +165,7 @@ document.getElementById('change').addEventListener('click',function(){
 (function(){
   var saved;try{saved=localStorage.getItem(KEY)}catch(e){}
   if(saved!=='Roblox'&&saved!=='Primark')return;
-  n=OFFERS.length;offer.textContent='30 €';msg.textContent='Això és el que t’ha portat el tió:';
+  n=HITS.length;offer.textContent=HITS[n-1].w;msg.textContent=HITS[n-1].m;
   tio.classList.add('open');tio.disabled=true;gift.hidden=false;pick(saved);
 })();
 (function(){
